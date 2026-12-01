@@ -5,11 +5,9 @@ description: "Record of breaking changes, deprecations, and notable additions to
 
 ## 2026-12-01 — `AMOUNT_TOO_HIGH` responses include the pair's maximum quote amount in USD
 
-**Behavior change** — `POST /quote`, `POST /quote/v2`, `POST /quote/v3`, and `POST /price`: when a quote is refused with `errorCode: "AMOUNT_TOO_HIGH"`, the response can now include `errorData.maxAmountUsd`, the pair's approximate maximum quote amount in USD at the current price, as a decimal string with two decimals (such as `"1686.03"`). The `message` shows the same figure in whole dollars (such as `"Quote amount exceeds the maximum for this pair (max about $1,686)"`). The field is best effort: it is omitted, and the `message` is unchanged, when the maximum cannot be priced quickly or is under $1. Treat it as approximate, not a guarantee. See [Maximum amount details](/references/api/api_core_concepts/handling-errors#maximum-amount-details).
+**Behavior change** — `POST /quote`, `POST /quote/v2`, `POST /quote/v3`, and `POST /price`: when a quote is refused with `errorCode: "AMOUNT_TOO_HIGH"`, the `message` can now include the pair's approximate maximum quote amount in USD, in whole dollars (such as `"Quote amount exceeds the maximum for this pair (max about $1,686)"`). The figure is best effort: the `message` is unchanged when the maximum cannot be priced quickly or is under $1. Treat it as approximate, not a guarantee. `errorData` on `POST /quote`, `POST /quote/v2`, and `POST /price` is unchanged.
 
-**Breaking** — `POST /quote`, `POST /quote/v2`, and `POST /price`: `errorData` was documented as a string (the destination revert data returned with `DESTINATION_TX_FAILED`). It is now a string for `DESTINATION_TX_FAILED` (unchanged) or an object `{ maxAmountUsd }` for `AMOUNT_TOO_HIGH`. Clients that type `errorData` as a plain string will receive an object for this one error code.
-
-**Added** — `POST /quote/v3`: `errorData` on `400` errors is now one of two shapes, `{ revert }` for a contract revert (unchanged) or `{ maxAmountUsd }` for `AMOUNT_TOO_HIGH`. It never carries both.
+**Added** — `POST /quote/v3`: the same `AMOUNT_TOO_HIGH` refusal can include `errorData.maxAmountUsd`, the same maximum as a decimal string with two decimals (such as `"1686.03"`). `errorData` on `400` errors is now one of two shapes, `{ revert }` for a contract revert (unchanged) or `{ maxAmountUsd }` for `AMOUNT_TOO_HIGH`. It never carries both. See [Maximum amount details](/references/api/api_core_concepts/handling-errors#maximum-amount-details).
 
 ## 2026-12-01 — `UNSUPPORTED_SIGNATURE` on ERC-6492 permit submissions
 
