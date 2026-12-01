@@ -84,7 +84,7 @@ Once rate limits are reduced, `429` responses from a retiring endpoint return a 
 5. Match step ids `approve` and `authorize` instead of `approval`, `authorize1`, and `authorize2`.
 6. Read fees from the new `fees` object and origin gas from `originGas`, and allow `amountUsd`, `details.totalImpact`, and `details.swapImpact` to be `null`.
 7. Read `step.depositAddress` as an object.
-8. Handle errors by `errorCode`, read contract reverts from the `errorData.revert` object instead of the `errorData` string, and check `warnings` when you send `fixedRate`.
+8. Handle errors by `errorCode`, read contract reverts from the `errorData.revert` object instead of the `errorData` string, read the maximum amount for `AMOUNT_TOO_HIGH` from `errorData.maxAmountUsd`, and check `warnings` when you send `fixedRate`.
 9. Poll status on `/intents/status/v3` and post signatures to `/execute/permits/v2`, following the endpoints in each step.
 
 ## Request changes
@@ -391,6 +391,8 @@ Every response change, in the order you are likely to hit it.
       }
     }
     ```
+
+    A `400` `AMOUNT_TOO_HIGH` error can instead include `errorData.maxAmountUsd`, the approximate maximum quote amount for the pair in USD, such as `{ "maxAmountUsd": "1686.03" }`. `errorData` holds either `revert` or `maxAmountUsd`, never both. See [Maximum amount details](/references/api/api_core_concepts/handling-errors#maximum-amount-details).
 
     `errorData` is never returned with other status codes, or when the failure was a transient RPC error. Keep handling errors by `errorCode`, and use `errorData.revert` to show or log why the call reverted.
 
